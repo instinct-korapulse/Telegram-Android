@@ -59,6 +59,7 @@ jobs:
       - name: Throwaway build key (replaced by the real signature in the sign job)
         run: |
           umask 077
+          rm -f TMessagesProj/config/release.keystore
           keytool -genkeypair -keystore TMessagesProj/config/release.keystore -alias tmp \
             -keyalg RSA -keysize 2048 -validity 2 -storepass tmpbuildpass -keypass tmpbuildpass \
             -dname "CN=throwaway"
