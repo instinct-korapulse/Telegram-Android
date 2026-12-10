@@ -140,13 +140,13 @@ jobs:
           trap 'rm -f -- "$ks"' EXIT
           printf '%s' "$KEYSTORE_B64" | base64 --decode > "$ks"
           n=0
-          for apk in in/*.apk; do
+          while IFS= read -r apk; do
             n=$((n+1))
             "$BT/zipalign" -f -p 4 "$apk" out/aligned.apk
             "$BT/apksigner" sign --ks "$ks" --ks-key-alias "$KS_ALIAS" \
               --ks-pass env:KS_PASS --key-pass env:KS_PASS \
               --out out/telegram-mod-arm64.apk out/aligned.apk
-          done
+          done < <(find in -type f -name '*.apk')
           [ "$n" -eq 1 ] || { echo "expected exactly one APK" >&2; exit 1; }
           rm -f out/aligned.apk out/*.idsig
           EXPECTED='9cb25af662de32a3ac71262fd125f62076e249b2b2c54c8956dbc0ce41e51189'
