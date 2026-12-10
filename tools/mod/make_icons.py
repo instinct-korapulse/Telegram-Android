@@ -5,6 +5,7 @@ Run from the repository root after apply_mod.py:  python3 tools/mod/make_icons.p
 Needs Pillow (pip install pillow).
 """
 import pathlib
+import shutil
 import sys
 
 from PIL import Image, ImageDraw
@@ -89,6 +90,29 @@ for name in ("icon_background.xml", "icon_background_sa.xml"):
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(bg, encoding="utf-8")
     print("wrote drawable/" + name)
+
+# The normal app's standalone build uses the standalone manifest but does not
+# inherit resources from the separate upstream AppStandalone module.
+upstream_sa = root / "TMessagesProj_AppStandalone/src/main/res"
+target_sa = root / "TMessagesProj_App/src/standalone/res"
+launcher_names = ["ic_launcher_sa"] + [f"icon_{i}_launcher_sa" for i in range(2, 7)]
+files = [pathlib.Path(f"mipmap-{density}") / f"{name}.png"
+         for density in DENS for name in launcher_names]
+files += [pathlib.Path("mipmap-anydpi-v26") / f"{name}.xml" for name in launcher_names]
+for rel in files:
+    if not (upstream_sa / rel).is_file():
+        sys.exit(f"Missing upstream standalone launcher resource: {upstream_sa / rel}")
+for rel in files:
+    dst = target_sa / rel
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    if rel.name == "ic_launcher_sa.png":
+        with Image.open(upstream_sa / rel) as original:
+            if original.width != original.height:
+                sys.exit(f"Unexpected non-square upstream launcher icon: {rel}")
+            icon(original.width, False).save(dst)
+    else:
+        shutil.copyfile(upstream_sa / rel, dst)
+print(f"Standalone launcher resources written: {len(files)}")
 
 icon(512, False).save(root / "icon_preview.png")
 print("preview written to icon_preview.png")
