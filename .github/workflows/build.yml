@@ -77,6 +77,17 @@ jobs:
           if [[ ! "$VERSION_CODE" =~ ^[1-9][0-9]{0,8}$ ]] || (( VERSION_CODE > 209999999 )); then
             echo 'Invalid version code' >&2; exit 1
           fi
+          # Early gate: resource linking errors should fail fast, not after the native build.
+          ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx6g \
+            -Dorg.gradle.internal.repository.max.tentatives=10 \
+            -Dorg.gradle.internal.repository.initial.backoff=3000 \
+            :TMessagesProj_App:processAfatStandaloneResources \
+            -PAPP_PACKAGE=org.telegram.messenger \
+            -PAPP_VERSION_CODE="$VERSION_CODE" \
+            -PAPP_VERSION_NAME="$VERSION_NAME" \
+            -PRELEASE_STORE_PASSWORD=tmpbuildpass \
+            -PRELEASE_KEY_ALIAS=tmp \
+            -PRELEASE_KEY_PASSWORD=tmpbuildpass
           ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx6g \
             -Dorg.gradle.internal.repository.max.tentatives=10 \
             -Dorg.gradle.internal.repository.initial.backoff=3000 \
