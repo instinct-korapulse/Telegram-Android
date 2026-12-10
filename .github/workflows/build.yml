@@ -134,7 +134,13 @@ jobs:
           done
           [ "$n" -eq 1 ] || { echo "expected exactly one APK" >&2; exit 1; }
           rm -f out/aligned.apk out/*.idsig
-          "$BT/apksigner" verify --print-certs out/telegram-mod-arm64.apk | grep -i 'SHA-256'
+          EXPECTED='9cb25af662de32a3ac71262fd125f62076e249b2b2c54c8956dbc0ce41e51189'
+          got=$("$BT/apksigner" verify --print-certs out/telegram-mod-arm64.apk | grep -i 'certificate SHA-256 digest' | head -1 | awk '{print $NF}' | tr -d ':' | tr 'A-F' 'a-f')
+          echo "signer SHA-256: $got"
+          [ "$got" = "$EXPECTED" ] || { echo 'Signer fingerprint mismatch' >&2; rm -f out/*; exit 1; }
+          pkg=$("$BT/aapt2" dump badging out/telegram-mod-arm64.apk | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
+          echo "applicationId: $pkg"
+          [ "$pkg" = 'org.telegram.messenger.web' ] || { echo 'Unexpected applicationId' >&2; rm -f out/*; exit 1; }
 
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
