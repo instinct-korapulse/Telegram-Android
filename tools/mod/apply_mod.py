@@ -75,6 +75,9 @@ patch("TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
 patch("TMessagesProj_App/build.gradle", [
     ('abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"', 'abiFilters "arm64-v8a"', 2),
     ('localeFilters += ["zz"]', 'localeFilters += ["ar", "zz"]', 1),
+    # media3, jlatexmath and webrtc publish only debug/release variants.
+    ('        standalone {\n            debuggable false\n',
+     "        standalone {\n            matchingFallbacks = ['release'] // MOD: libraries ship debug/release only\n            debuggable false\n", 1),
 ])
 
 # 6. iOS-leaning look: iMessage palette in the default theme asset. Only keys
@@ -116,24 +119,5 @@ if missing:
         for key in missing:
             fh.write("%s=%s\n" % (key, signed32(wanted[key])))
     print("theme keys appended: " + ", ".join(missing))
-
-# 7. Optional: use a real Telegram api_id/api_hash supplied by the build. The
-#    official source hardcodes api_id 4 (Telegram Desktop's published id), which
-#    Telegram can refuse at login with API_ID_PUBLISHED_FLOOD.
-api_id = os.environ.get("TELEGRAM_API_ID", "").strip()
-api_hash = os.environ.get("TELEGRAM_API_HASH", "").strip()
-if api_id or api_hash:
-    if not api_id.isdigit():
-        sys.exit("TELEGRAM_API_ID must be all digits, got %r" % api_id)
-    if not re.fullmatch(r"[0-9a-f]{32}", api_hash):
-        sys.exit("TELEGRAM_API_HASH must be 32 lowercase hex characters")
-    patch("TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java", [
-        ("public static int APP_ID = 4;",
-         "public static int APP_ID = %s; // MOD: real app credential" % api_id, 1),
-        ('public static String APP_HASH = "014b35b6184100b085b0d0572f9b5103";',
-         'public static String APP_HASH = "%s"; // MOD: real app credential' % api_hash, 1),
-    ])
-else:
-    print("no TELEGRAM_API_ID/TELEGRAM_API_HASH set; keeping upstream api_id 4")
 
 print("all patches applied")
