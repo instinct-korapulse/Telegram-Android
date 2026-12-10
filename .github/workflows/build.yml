@@ -62,7 +62,7 @@ jobs:
         run: |
           ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx6g \
             :TMessagesProj_App:assembleAfatStandalone \
-            -PAPP_PACKAGE=org.telegram.messenger.web \
+            -PAPP_PACKAGE=org.telegram.messenger \
             -PAPP_VERSION_CODE="${{ inputs.version_code }}" \
             -PAPP_VERSION_NAME="${{ inputs.version_name }}" \
             -PRELEASE_STORE_PASSWORD="$STORE_PASSWORD" \
