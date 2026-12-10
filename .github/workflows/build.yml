@@ -99,11 +99,14 @@ jobs:
             -PRELEASE_KEY_ALIAS=tmp \
             -PRELEASE_KEY_PASSWORD=tmpbuildpass
 
+      - name: List APK outputs
+        run: find TMessagesProj_App/build/outputs -name '*.apk' -print
+
       - name: Upload build-key-signed APK
         uses: actions/upload-artifact@v4
         with:
           name: telegram-mod-compiled
-          path: TMessagesProj_App/build/outputs/apk/afatStandalone/*.apk
+          path: TMessagesProj_App/build/outputs/apk/**/*.apk
           if-no-files-found: error
           retention-days: 3
 
