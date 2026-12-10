@@ -38,6 +38,11 @@ jobs:
             ndk;27.2.12479018
             cmake;3.22.1
 
+      - name: Gradle mirrors + retries (Maven Central throttles shared runner IPs)
+        run: |
+          mkdir -p ~/.gradle
+          echo 'ZGVmIG1pcnJvcnMgPSBbCiAgJ2h0dHBzOi8vbWF2ZW4uYWxpeXVuLmNvbS9yZXBvc2l0b3J5L3B1YmxpYycsCiAgJ2h0dHBzOi8vbWF2ZW4uYWxpeXVuLmNvbS9yZXBvc2l0b3J5L2dvb2dsZScsCiAgJ2h0dHBzOi8vbWF2ZW4uYWxpeXVuLmNvbS9yZXBvc2l0b3J5L2dyYWRsZS1wbHVnaW4nCl0KZGVmIHByZXBlbmQgPSB7IHJlcG9zIC0+CiAgdHJ5IHsKICAgIG1pcnJvcnMuZWFjaCB7IG0gLT4KICAgICAgcmVwb3MubWF2ZW4geyB1cmwgPSBtOyBuYW1lID0gJ21pcnJvci0nICsgbS5yZXBsYWNlQWxsKCdbXmEtekEtWjAtOV0nLCAnXycpIH0KICAgIH0KICB9IGNhdGNoIChUaHJvd2FibGUgaWdub3JlZCkgeyB9Cn0Kc2V0dGluZ3NFdmFsdWF0ZWQgeyBzIC0+CiAgcHJlcGVuZChzLnBsdWdpbk1hbmFnZW1lbnQucmVwb3NpdG9yaWVzKQogIHByZXBlbmQocy5idWlsZHNjcmlwdC5yZXBvc2l0b3JpZXMpCiAgdHJ5IHsgcHJlcGVuZChzLmRlcGVuZGVuY3lSZXNvbHV0aW9uTWFuYWdlbWVudC5yZXBvc2l0b3JpZXMpIH0gY2F0Y2ggKFRocm93YWJsZSBpZ25vcmVkKSB7IH0KfQphbGxwcm9qZWN0cyB7IHAgLT4KICBwcmVwZW5kKHAuYnVpbGRzY3JpcHQucmVwb3NpdG9yaWVzKQogIHRyeSB7IHByZXBlbmQocC5yZXBvc2l0b3JpZXMpIH0gY2F0Y2ggKFRocm93YWJsZSBpZ25vcmVkKSB7IH0KfQo=' | base64 -d > ~/.gradle/init.gradle
+
       - name: Apply mod patches
         env:
           TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
@@ -61,6 +66,8 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx6g \
+            -Dorg.gradle.internal.repository.max.tentatives=10 \
+            -Dorg.gradle.internal.repository.initial.backoff=3000 \
             :TMessagesProj_App:assembleAfatStandalone \
             -PAPP_PACKAGE=org.telegram.messenger \
             -PAPP_VERSION_CODE="${{ inputs.version_code }}" \
