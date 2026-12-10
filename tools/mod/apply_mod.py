@@ -120,4 +120,10 @@ if missing:
             fh.write("%s=%s\n" % (key, signed32(wanted[key])))
     print("theme keys appended: " + ", ".join(missing))
 
+# 6b. Library module: build native code for arm64 only (the app filter does not reach it).
+patch("TMessagesProj/build.gradle", [
+    ("        standalone {\n            matchingFallbacks = ['release']\n            jniDebuggable false\n",
+     "        standalone {\n            matchingFallbacks = ['release']\n            ndk {\n                abiFilters \"arm64-v8a\"\n            }\n            jniDebuggable false\n", 1),
+])
+
 print("all patches applied")
